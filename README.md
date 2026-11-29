@@ -1,6 +1,6 @@
 # Toys
 
-Standalone, phone-first toy rotation for Beary. Ten working first-round design directions, not ten separate databases.
+Standalone, phone-first toy rotation for Miri. Ten working first-round design directions, not ten separate databases.
 
 - Review all designs: https://talrme.github.io/toys/designs.html
 - Default working app: https://talrme.github.io/toys/
@@ -11,7 +11,7 @@ Standalone, phone-first toy rotation for Beary. Ten working first-round design d
 
 The app opens with twelve explicitly labeled sample toy sets, saved locally on that device. All ten styles use the same local inventory. Changes in one style are available in the others. Add your own toys, then choose **Remove samples** to remove only the seeded examples; user-added toys and their ratings remain. Samples never repopulate an existing inventory, even if it becomes empty. No cloud project is needed to review or use the local app.
 
-Each toy has a name, category, location, optional picture/photo URL and optional Always available switch. Beary's latest enjoyment rating opens a dated history. Add Loved it / Liked it / Not into it, or a neutral Not played yet observation, with optional context. Ratings can be removed; archiving toys preserves their ratings. A toy set or basket counts as one activity, not every piece.
+Each toy has a name, category, location, optional picture/photo URL and optional Always available switch. Miri's latest enjoyment rating opens a dated history. Add Loved it / Liked it / Not into it, or a neutral Not played yet observation, with optional context. Ratings can be removed; archiving toys preserves their ratings. A toy set or basket counts as one activity, not every piece.
 
 Visible room/category targets are editable. Settings includes review interval, resting days, swap count, favorite protection, deep-storage eligibility, names/categories, grouping, pictures, ratings, color schemes and transitions. Ten design directions have distinct layouts: Everyday, Little Gallery, Room Planner, The Index, Daybook, Play Studio, After Hours, Room Board, Pocket and The Library.
 

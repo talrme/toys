@@ -3,7 +3,7 @@ import {config} from '../config.js?v=1';
 const LOCAL='toys-local-inventory-v1';
 export function createStore({receive,status}){
  let state,cloud=null,stop=null,mode='local',busy=false,generation=0;
- const readLocal=()=>{const value=localStorage.getItem(LOCAL);return value?validateState(JSON.parse(value)):null;};
+ const readLocal=()=>{const saved=localStorage.getItem(LOCAL);if(!saved)return null;const value=validateState(JSON.parse(saved));if(value.settings.childName==='Beary'){value.settings.childName='Miri';localStorage.setItem(LOCAL,JSON.stringify(value));}return value;};
  function emit(value){state=validateState(value);receive(state);}
  function local(){generation++;stop?.();stop=null;cloud=null;mode='local';let value;try{value=readLocal();if(!value){value=sampleState();localStorage.setItem(LOCAL,JSON.stringify(value));}}catch(error){status('Local data could not be opened. Export or recover it before replacing it.','error');throw error;}emit(value);status(value.toys.some(t=>t.sample)?'Sample inventory · This device':'Local inventory · This device');}
  async function sdk(){

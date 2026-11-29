@@ -1,4 +1,4 @@
-const CACHE='toys-shell-1',BASE=new URL('./',self.location.href);
+const CACHE='toys-shell-2',BASE=new URL('./',self.location.href);
 const FILES=['','index.html','designs.html','manifest.webmanifest','config.js','shared/app.js','shared/core.js','shared/store.js','shared/designs.js','shared/styles.css','shared/vendor/lucide.min.js','assets/toy-atlas.png','assets/icon.svg','assets/icon-32.png','assets/apple-touch-icon.png','assets/icon-192.png','assets/icon-512.png',...Array.from({length:10},(_,i)=>'staging/'+(i+1)+'/index.html'),...Array.from({length:10},(_,i)=>'staging/'+(i+1)+'/manifest.webmanifest')];
 FILES.push('firebase-setup.html','firestore.rules');
 const allowed=new Set([...FILES.map(path=>new URL(path||'index.html',BASE).href),...['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(path=>'https://www.gstatic.com/firebasejs/13.3.0/'+path)]);

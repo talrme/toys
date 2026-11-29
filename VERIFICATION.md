@@ -4,6 +4,8 @@ Verified November 28, 2026, using synthetic sample data. No production Firebase 
 
 ## Passed
 
+- Name correction follow-up: 14 logic/store tests and the ten-design, 40-viewport browser suite passed. Existing local previews using the mistaken default now migrate to Miri without changing toys or custom names; all ten gallery screenshots were refreshed.
+
 - 13 pure Node tests: validation, complete toy lifecycle, rating history, retry receipts, safe sample removal, protected favorites, resting periods, unique suggestions, stale review plans, configurable targets and future-only calendar reminders.
 - All ten designs in 40 desktop/mobile viewport combinations, including the `/toys/` GitHub Pages path. Add, edit, rating, location changes, settings, reminder download, persistence and preserving real additions when removing samples passed.
 - Desktop and phone screenshots inspected for composition, overflow and overlapping controls. Published gallery screenshots are generated from the working app.

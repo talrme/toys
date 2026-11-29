@@ -1,7 +1,7 @@
 export const locations=['living','bedroom','closet','storage'];
 export const roomIds=['living','bedroom'];
 export const categories=['Building','Pretend play','Puzzles & games','Art & making','Music','Movement'];
-export const defaults={childName:'Beary',targets:{living:5,bedroom:3},categoryTarget:4,swapCount:2,reviewDays:14,restDays:7,protectLoved:true,includeStorage:false,locations:{living:'Living room',bedroom:'Bedroom',closet:'Closet',storage:'Storage'},categories:[...categories]};
+export const defaults={childName:'Miri',targets:{living:5,bedroom:3},categoryTarget:4,swapCount:2,reviewDays:14,restDays:7,protectLoved:true,includeStorage:false,locations:{living:'Living room',bedroom:'Bedroom',closet:'Closet',storage:'Storage'},categories:[...categories]};
 export const labels=['Not into it','Liked it','Loved it'];
 export const uid=()=>globalThis.crypto.randomUUID();
 export const isOut=toy=>roomIds.includes(toy.location)&&!toy.archived;
