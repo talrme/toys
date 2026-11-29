@@ -1,0 +1,160 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Toys · Firebase setup</title><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="shared/styles.css?v=1"><style>.setup-page{max-width:850px;margin:auto;padding:28px 22px 70px}.setup-page>.brand{margin-bottom:30px}.setup-page h1{font-size:28px;margin:0 0 20px}.setup-page h2{font-size:21px;margin:35px 0 14px;border-top:1px solid var(--line);padding-top:22px}.setup-page li{padding:5px 0;overflow-wrap:anywhere}.setup-page a{overflow-wrap:anywhere}.setup-page pre{padding:16px;background:var(--soft);border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.setup-page table{table-layout:fixed}.setup-page td,.setup-page th{min-width:0;overflow-wrap:anywhere}.setup-page p{line-height:1.7}</style></head><body><main class="setup-page"><a class="brand" href="./"><img src="assets/icon.svg" width="38" height="38" alt="">Toys</a><article><h1>Firebase Setup for Toys</h1>
+<p>You can review all ten designs and use the local inventory <strong>without doing any of this</strong>. These steps enable sharing between your phones. Do not change the Lists or Huck Firebase projects.</p>
+<h2>What You Will Set Up</h2>
+<ul>
+<li>One new Firebase project for Toys.</li>
+<li>Anonymous Authentication: the browser gets a protected device identity, with no visible login screen.</li>
+<li>One default Cloud Firestore database with the complete member-only rules provided here.</li>
+<li>One public web-app configuration in <code>config.js</code>.</li>
+<li>No Firebase Hosting, Cloud Functions, custom server, email provider or Storage bucket is needed for this version. GitHub Pages hosts the site.</li>
+</ul>
+<h2>1. Create a Separate Project</h2>
+<ol>
+<li>Open <a href="https://console.firebase.google.com/">https://console.firebase.google.com/</a> in the Google account you want to own this app.</li>
+<li>Select <strong>Create a project</strong> / <strong>Add project</strong>.</li>
+<li>Give it the display name <strong>Toys</strong>. Firebase may suggest a unique project ID such as <code>toys-abc12</code>. That exact generated ID is fine; record it.</li>
+<li>Google Analytics is optional and not used by this app. You can leave it disabled.</li>
+<li>Finish project creation and open its overview. Confirm you are in the new Toys project, not <code>lists-95c4f</code> or <code>huck-7a55c</code>.</li>
+</ol>
+<h2>2. Enable Invisible Device Authentication</h2>
+<ol>
+<li>In the left navigation, open <strong>Build -&gt; Authentication</strong>.</li>
+<li>Select <strong>Get started</strong> if shown.</li>
+<li>Open <strong>Sign-in method</strong> and choose <strong>Anonymous</strong>.</li>
+<li>Turn <strong>Enable</strong> on, then Save.</li>
+<li>Do not enable Google or email/password unless we intentionally add those features later.</li>
+<li>If Identity Platform offers <strong>automatic cleanup</strong> of anonymous accounts after 30 days, leave it OFF. These anonymous identities represent your actual joined phones, not disposable test users.</li>
+<li>Under Authentication -&gt; Settings -&gt; Authorized domains, add <code>talrme.github.io</code> if needed. Add only the domain, not <code>https://</code> or <code>/toys/</code>. A custom domain would need its own entry. Anonymous sign-in has no popup, but having the correct app domain avoids later provider-configuration surprises.</li>
+</ol>
+<h2>3. Create Firestore</h2>
+<ol>
+<li>Open <strong>Build -&gt; Firestore Database</strong>.</li>
+<li>Select <strong>Create database</strong>.</li>
+<li>Use the default database ID <code>(default)</code> and the Standard edition where offered. Do not create a named database; the client uses the default.</li>
+<li>Select a suitable US region. Choose deliberately: database location is not something this app can move later.</li>
+<li>Choose <strong>Production mode</strong>, not temporary test-mode public access.</li>
+<li>Finish creating the database. Do not manually add toy records, collections or sample documents.</li>
+</ol>
+<h2>4. Publish the Exact Toys Rules</h2>
+<ol>
+<li>In Firestore Database, open <strong>Rules</strong>.</li>
+<li>Open this repository&#39;s complete <a href="firestore.rules">firestore.rules</a> file. On GitHub, choose <strong>Raw</strong> if you need the plain text: <a href="https://github.com/talrme/toys/blob/main/firestore.rules">https://github.com/talrme/toys/blob/main/firestore.rules</a></li>
+<li>Replace the rule editor&#39;s contents with that complete rules file. Do not paste a diff, only a fragment, or the Lists/Huck rules.</li>
+<li>Select <strong>Publish</strong> and wait for the success confirmation. A website push does not publish database rules.</li>
+<li>Do not change the rules to <code>allow read, write: if true</code> to work around a configuration error.</li>
+</ol>
+<p>These rules allow a signed anonymous device to create its own inventory. Only joined device IDs can read or edit its state. A random invitation authorizes adding only the joining device; it cannot replace the owner or remove other members. Household and invitation collections cannot be listed. Revoked/expired invitations cannot add new devices. Invitation documents can be fetched by their exact random token, so treat invitation links as sensitive. No existing family backend is involved.</p>
+<h2>5. Register the Web App and Send the Public Config</h2>
+<ol>
+<li>Return to <strong>Project overview</strong>.</li>
+<li>Select the <strong>Web</strong> icon (<code>&lt;/&gt;</code>) to add an app. If needed: Project settings (gear icon) -&gt; General -&gt; Your apps -&gt; Add app -&gt; Web.</li>
+<li>Use the nickname <strong>Toys website</strong>.</li>
+<li>Leave <strong>Also set up Firebase Hosting</strong> unchecked. GitHub Pages already provides hosting.</li>
+<li>Register the app.</li>
+<li>In the SDK/configuration screen, choose <strong>Config</strong> rather than npm instructions if that choice is offered.</li>
+<li>Find the object beginning <code>const firebaseConfig = { ... }</code>.</li>
+<li>Send me that public <code>firebaseConfig</code> object and confirm that Anonymous Authentication and the rules are published. I can then put it in this repository&#39;s <code>config.js</code> and publish the connection.</li>
+</ol>
+<p>The browser config contains fields such as <code>apiKey</code>, <code>authDomain</code>, <code>projectId</code>, <code>messagingSenderId</code> and <code>appId</code>. These are public web configuration, not an administrator password. <strong>Do not send a service-account JSON file, private key, Google password or billing credentials.</strong> Do not create a service account for this setup.</p>
+<p>The resulting config shape is:</p>
+<pre><code class="language-js">export const config = {
+  firebase: {
+    apiKey: &#39;YOUR_PUBLIC_WEB_API_KEY&#39;,
+    authDomain: &#39;YOUR_PROJECT_ID.firebaseapp.com&#39;,
+    projectId: &#39;YOUR_PROJECT_ID&#39;,
+    appId: &#39;YOUR_WEB_APP_ID&#39;,
+    messagingSenderId: &#39;YOUR_SENDER_ID&#39;,
+  },
+  timeZone: &#39;America/Los_Angeles&#39;,
+};
+</code></pre>
+<p>The published app remains fully local until that configuration is connected. You do not need to paste config into both phones.</p>
+<h2>6. Start Your Shared Inventory</h2>
+<p>After I confirm the configured website is published:</p>
+<ol>
+<li>Open Toys on your phone.</li>
+<li>Open the hamburger menu -&gt; <strong>Devices &amp; sharing</strong>.</li>
+<li>Choose whether to enable <strong>Copy the current local toys</strong>. Leave it unchecked for an empty real inventory. Turning it on deliberately includes whatever is local, including sample toys still present.</li>
+<li>Select <strong>Create shared inventory</strong>.</li>
+<li>Wait until the footer says <strong>Shared inventory · Synced</strong>.</li>
+<li>Add/edit one of your own toys normally. No sample data is ever added to this shared inventory automatically.</li>
+</ol>
+<p>Your previous local inventory is retained separately and can be reopened using Return to local inventory. Export a JSON backup from the menu whenever useful.</p>
+<h2>7. Join Sophie&#39;s Phone</h2>
+<ol>
+<li>On the first joined phone, open <strong>Devices &amp; sharing</strong>.</li>
+<li>Select <strong>Create a 7-day invitation</strong>.</li>
+<li>Choose <strong>Copy link</strong> and send that complete invitation directly to Sophie.</li>
+<li>Sophie opens that link in the browser she intends to use for Toys.</li>
+<li>The app opens the sharing dialog with the invitation filled in. She selects <strong>Join shared inventory</strong>.</li>
+<li>Once connected, the same inventory and ratings appear on both devices. No Google or email login is required.</li>
+<li>Invite each additional browser/device separately if desired. A phone&#39;s normal browser and another browser can have different identities. Verify the inventory after installing to the home screen, since browser storage behavior can vary.</li>
+</ol>
+<p>An invitation is usable for seven days and can be revoked before expiry. Anyone with it can join during that time, so do not post it in a public repository or public screenshot. Revoking/expiring a link does not remove devices already joined. This first version limits a household to 20 device identities.</p>
+<h2>8. Backups, Recovery and Offline Use</h2>
+<ol>
+<li>Menu -&gt; <strong>Export backup</strong> downloads the current inventory, settings, ratings and move history. Keep a copy somewhere you trust. Backups can contain your own names and photo links, so do not commit real backups to the public repository.</li>
+<li>Menu -&gt; <strong>Restore backup</strong> replaces only a local inventory, after confirmation. It does not overwrite a shared inventory. You can then explicitly create a new shared inventory from that local data if recovering.</li>
+<li>Local mode works offline after the app shell is cached. Shared mode can show cached data, but shared saves require a connection; failed edits leave the form available for retry.</li>
+<li>Do not clear site/browser data casually. It can erase local inventory and the invisible device identity. Another joined device can issue a new invitation if one phone loses its identity.</li>
+<li>If every joined device loses access, the Firebase project owner can help recover membership in Firestore, or you can create a fresh shared inventory from your JSON backup. There is no password-reset flow because there is no user account login.</li>
+<li>Anonymous users visible in the Authentication console are expected. Do not bulk-delete them: they may be the identities that authorize your phones.</li>
+</ol>
+<h2>9. GitHub Pages</h2>
+<ol>
+<li>Open <a href="https://github.com/talrme/toys/settings/pages">https://github.com/talrme/toys/settings/pages</a></li>
+<li>Under Build and deployment, choose <strong>Deploy from a branch</strong>.</li>
+<li>Select <strong>main</strong> and <strong>/ (root)</strong>, then Save.</li>
+<li>Wait for GitHub Pages to finish publishing.</li>
+<li>Open <a href="https://talrme.github.io/toys/designs.html">https://talrme.github.io/toys/designs.html</a> to review all ten working layouts.</li>
+<li>The root app is <a href="https://talrme.github.io/toys/">https://talrme.github.io/toys/</a> and the design links are <code>/staging/1/</code> through <code>/staging/10/</code>.</li>
+<li>On Android, open the desired version in Chrome -&gt; menu -&gt; Install app / Add to Home screen. The three-cube icon is included. The versions share one app identity so they do not intentionally create ten unrelated installed apps.</li>
+</ol>
+<h2>Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Firebase is not configured</td>
+<td><code>config.js</code> is still intentionally local-only; send the public config.</td>
+</tr>
+<tr>
+<td><code>auth/operation-not-allowed</code></td>
+<td>Enable Anonymous in Authentication -&gt; Sign-in method.</td>
+</tr>
+<tr>
+<td><code>auth/configuration-not-found</code></td>
+<td>Authentication has not been initialized, or the web config points to the wrong project.</td>
+</tr>
+<tr>
+<td>Access denied</td>
+<td>Confirm the complete Toys rules were published in the same project and default database as <code>projectId</code>. A new browser may need an invitation.</td>
+</tr>
+<tr>
+<td>Invitation expired/revoked</td>
+<td>Ask an already joined device for a fresh link.</td>
+</tr>
+<tr>
+<td>Shared inventory changed</td>
+<td>Another device saved first. Your form stays open; review the latest data and retry.</td>
+</tr>
+<tr>
+<td>Shared edits need a connection</td>
+<td>Reconnect and retry the still-open form. No offline shared-write queue is implemented.</td>
+</tr>
+<tr>
+<td>Wrong toys after switching</td>
+<td>Check the footer: local samples and shared inventories are separate. The ten layouts share whichever inventory is active.</td>
+</tr>
+<tr>
+<td>No phone reminder appeared</td>
+<td>Import the <code>.ics</code> file into your calendar and check that calendar&#39;s notification settings. Toys does not send push notifications.</td>
+</tr>
+</tbody></table>
+<p>The app does not guarantee zero Firebase costs. Monitor usage and quotas in the Firebase console; anonymous access is still a real cloud service. Rules protect existing inventories, but do not replace quota monitoring or abuse controls such as App Check. No production Firebase setup or publication is claimed until you complete it and we verify the configured app.</p>
+<p>Official references: <a href="https://firebase.google.com/docs/auth/web/anonymous-auth">Anonymous Authentication</a>, <a href="https://firebase.google.com/docs/firestore/security/rules-conditions">Firestore rules</a>, <a href="https://firebase.google.com/docs/firestore/manage-data/transactions">Transactions</a>.</p>
+</article></main></body></html>

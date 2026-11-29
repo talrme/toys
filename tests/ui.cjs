@@ -1,0 +1,24 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const BASE=process.env.TOYS_TEST_URL||'http://127.0.0.1:5206/';
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}),errors=[];let checks=0;
+ try{fs.mkdirSync('assets/previews',{recursive:true});fs.mkdirSync('/private/tmp/toys-screenshots',{recursive:true});
+ for(let design=1;design<=10;design++){
+  const context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:'block',reducedMotion:'reduce'}),page=await context.newPage();page.on('pageerror',e=>errors.push(design+': '+e.message));await page.route('https://firestore.googleapis.com/**',r=>r.abort());await page.goto(BASE+'staging/'+design+'/');await page.locator('#workspace').waitFor();assert.equal(await page.locator('[data-toy]').count(),6);assert.equal(await page.locator('#category-target').inputValue(),'4');
+  await page.screenshot({path:'assets/previews/'+design+'.png'});
+  for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Page overflow '+design+'/'+width);checks++;}
+  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(250);await page.screenshot({path:'/private/tmp/toys-screenshots/phone-'+design+'.png'});
+  await page.locator('.add-top').click();assert.equal(await page.locator('#toy-form input[name=name]').evaluate(n=>document.activeElement===n),false);await page.locator('[name=name]').fill('Our rocket '+design);await page.locator('[name=category]').selectOption('Movement');await page.locator('[name=location]').selectOption('living');await page.locator('#toy-form [type=submit]').click();await page.locator('[data-toy]').filter({hasText:'Our rocket '+design}).waitFor();
+  const rocket=page.locator('[data-toy]').filter({hasText:'Our rocket '+design});await rocket.locator('[data-rate]').click();await page.locator('[name=score][value="3"]').check();await page.locator('#rating-form [type=submit]').click();await page.locator('#dialog').waitFor({state:'hidden'});assert((await rocket.innerText()).includes('Loved it'));
+  await rocket.locator('[data-edit]').first().click();await page.locator('[name=location]').selectOption('closet');await page.locator('#toy-form [type=submit]').click();await page.locator('.view-tabs [data-view=stored],.pocket-nav [data-view=stored]').filter({visible:true}).first().click();await page.locator('[data-toy]').filter({hasText:'Our rocket '+design}).waitFor();
+  await page.locator('#open-menu').click();await page.locator('#drawer [data-action=info]').click();await page.getByRole('heading',{name:'What research does and does not say'}).waitFor();await page.locator('#dialog-close').click();
+  await page.locator('.settings-shortcut').click();await page.locator('[name=reviewDays]').fill('10');await page.locator('#settings-form details').last().locator('summary').click();await page.locator('[name=childName]').fill('Beary');await page.locator('[data-palette=night]').click();await page.locator('#settings-form [type=submit]').click();await page.locator('#dialog').waitFor({state:'hidden'});assert.equal(await page.locator('body').getAttribute('data-palette'),'night');
+  await page.locator('.settings-shortcut').click();await page.locator('[data-palette=design]').click();await page.locator('#dialog-close').click();
+  await page.locator('.review-button').click();await page.locator('#keep-everything').click();await page.locator('#dialog').waitFor({state:'hidden'});assert((await page.locator('#reviewed-date').textContent()).includes('Last checked'));
+  await page.reload();await page.locator('#workspace').waitFor();await page.locator('#open-menu').click();const downloadPromise=page.waitForEvent('download');await page.locator('#drawer [data-action=calendar]').click();const download=await downloadPromise;assert.equal(download.suggestedFilename(),'toy-check-in.ics');
+  await page.locator('#open-menu').click();await page.locator('#drawer [data-action=settings]').click();assert.equal(await page.locator('[name=reviewDays]').inputValue(),'10');await page.locator('#dialog-close').click();
+  page.once('dialog',d=>d.accept());await page.locator('[data-action=remove-samples]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('toys-local-inventory-v1')).toys.length===1);assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toys-local-inventory-v1')).toys[0].name),'Our rocket '+design);
+  await context.close();console.log('PASS design '+design);
+ }
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({result:'PASS',layouts:checks,designs:10,productionWrites:0}));
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
